@@ -24,11 +24,6 @@ const QuotesApp = () => {
     const [Quotes, setQuotes] = useState({ text: '', author: '' })
     const [quoteError, setQuoteError] = useState('')
 
-    // const [Quotes, setQuotes] = useState({
-    //     text:"I'm the God, God is great!",
-    //     author:"Unkown"
-    // })
-
     const toggleFav = () =>{
         setShowFav(!showFav);
     };
@@ -50,7 +45,7 @@ const QuotesApp = () => {
         setQuoteError('')
 
         try {
-            const response = await fetch('/api/quotes/random')
+            const response = await fetch('https://indian-quotes-api.vercel.app/api/quotes/random')
             if (!response.ok) {
                 throw new Error(`Quote request failed: ${response.status}`)
             }
