@@ -29,6 +29,7 @@
   right: 5rem;
   font-size: 4rem;
   background-image: linear-gradient(to left, #2e6f79, #1b9b96);
+  background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   cursor: pointer;
@@ -128,7 +129,7 @@
   width: clamp(2rem, 4cqi, 6rem);
   background-image: linear-gradient(to top, #ffac24, #ffd780);
   bottom: 15rem;
-  left: 7rem;
+  left: 3rem;
 }
 
 .circle-3 {
@@ -223,5 +224,11 @@
   .buttons {
     flex-direction: column;
     row-gap: 2rem;
+  }
+}
+
+@media (min-width: 851px) {
+  .circle-2 {
+    left: 3rem;
   }
 }

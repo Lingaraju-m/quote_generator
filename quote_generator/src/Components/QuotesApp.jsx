@@ -1,35 +1,85 @@
-import {useState} from 'react'
+import {useState, useEffect, useCallback} from 'react'
 
 const QuotesApp = () => {
-
-    const [Quotes, setQuotes] = useState({
-        text:"I'm the God, God is great!",
-        author:"Unkown"
-    })
-
+    
     const [showFav, setShowFav] = useState(false);
-    const [favQuotes, setFavQuotes] = useState([]);
+    const [favQuotes, setFavQuotes] = useState(() => {
+        try {
+            const saved = localStorage.getItem('favoriteQuotes')
+            if (!saved) return []
+
+            const parsed = JSON.parse(saved)
+            return Array.isArray(parsed)
+                ? parsed.filter(
+                    (quote) =>
+                        typeof quote?.text === 'string' &&
+                        typeof quote?.author === 'string'
+                )
+                : []
+        } catch (error) {
+            console.error('Could not load favorite quotes:', error)
+            return []
+        }
+    })
+    const [Quotes, setQuotes] = useState({ text: '', author: '' })
+    const [quoteError, setQuoteError] = useState('')
+
+    // const [Quotes, setQuotes] = useState({
+    //     text:"I'm the God, God is great!",
+    //     author:"Unkown"
+    // })
 
     const toggleFav = () =>{
         setShowFav(!showFav);
     };
 
-    const addToFav = () =>{
-        const isAlreadyFav = favQuotes.some((quote) => quote.text === Quotes.text && quote.author === Quotes.author);
-        if (!isAlreadyFav) {
-           setFavQuotes([...favQuotes, Quotes]);
-        }
-    }
+    const addToFav = () => {
+        if (!Quotes.text) return
 
-    const fetchnewQuote = async () =>{
-        const url = 'api/quotes/random';
-        const response = await fetch(url);
-        const data = await response.json();
-        setQuotes({
-            text:data.quote,
-            author:data.author.name,
+        setFavQuotes((current) => {
+            const alreadySaved = current.some(
+                (quote) =>
+                    quote.text === Quotes.text &&
+                    quote.author === Quotes.author
+            )
+            return alreadySaved ? current : [...current, Quotes]
         })
     }
+
+    const fetchnewQuote = useCallback(async () => {
+        setQuoteError('')
+
+        try {
+            const response = await fetch('/api/quotes/random')
+            if (!response.ok) {
+                throw new Error(`Quote request failed: ${response.status}`)
+            }
+
+            const data = await response.json()
+            if (typeof data.quote !== 'string' ||
+                typeof data.author?.name !== 'string') {
+                throw new Error('Unexpected quote API response')
+            }
+
+            setQuotes({ text: data.quote, author: data.author.name })
+        } catch (error) {
+            console.error('Could not fetch a quote:', error)
+            setQuoteError('Could not load a quote. Try again.')
+        }
+    }, [])
+
+    useEffect(() => {
+        void fetchnewQuote()
+    }, [fetchnewQuote])
+
+    useEffect(() => {
+        try {
+            localStorage.setItem('favoriteQuotes', JSON.stringify(favQuotes))
+        } catch (error) {
+            console.error('Could not save favorite quotes:', error)
+        }
+    }, [favQuotes])
+
   return (
     <div className='container'>
         <div className="quotes-app">
@@ -37,8 +87,9 @@ const QuotesApp = () => {
             <i className="bx bxs-heart fav-icon" onClick={toggleFav}></i>
             <div className="quote">
                 <i className="bx bxs-quote-alt-left left-quote"></i>
-                <p className="quote-text">{Quotes.text}</p>
-                <p className="quote-author">- {Quotes.author}</p>
+                <p className="quote-text">{Quotes.text || 'Loading quote...'}</p>
+                {Quotes.author && <p className="quote-author">- {Quotes.author}</p>}
+                {quoteError && <p role="alert">{quoteError}</p>}
                 <i className="bx bxs-quote-alt-right right-quote"></i>
             </div>
             <div className="circles">
