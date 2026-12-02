@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/quotes/:path*",
+      "destination": "https://indian-quotes-api.vercel.app/api/quotes/:path*"
+    }
+  ]
+}

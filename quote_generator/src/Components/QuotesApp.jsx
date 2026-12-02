@@ -45,7 +45,7 @@ const QuotesApp = () => {
         setQuoteError('')
 
         try {
-            const response = await fetch('https://indian-quotes-api.vercel.app/api/quotes/random')
+            const response = await fetch('/api/quotes/random')
             if (!response.ok) {
                 throw new Error(`Quote request failed: ${response.status}`)
             }
