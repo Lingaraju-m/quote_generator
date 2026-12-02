@@ -203,8 +203,7 @@
 }
 
 .fav-quote-author {
-  /* font-family: "Snell Roundhand", "Apple Chancery", "Segoe Script", "Lucida Handwriting", cursive; */
-  font: italic;
+  font-family: 'Briem Hand', cursive;
   text-align: right;
   color: #ddd;
 }
